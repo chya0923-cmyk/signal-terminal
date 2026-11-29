@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>策略终端 · SIGNAL TERMINAL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elev: #131823;
+      --bg-soft: #1a2130;
+      --bg-hover: #212a3b;
+      --border: #242c3b;
+      --text: #e7edf5;
+      --text-dim: #8a97a8;
+      --text-faint: #5b6879;
+      --accent: #f0b90b;
+      --accent-soft: rgba(240, 185, 11, .12);
+      --up: #16c784;
+      --down: #ea3943;
+      --shadow: 0 10px 34px rgba(0, 0, 0, .38);
+    }
+    [data-theme="light"] {
+      --bg: #f3f5f9;
+      --bg-elev: #ffffff;
+      --bg-soft: #f1f5f9;
+      --bg-hover: #e9eef5;
+      --border: #e1e7ef;
+      --text: #172033;
+      --text-dim: #5d6a7c;
+      --text-faint: #96a2b2;
+      --accent: #b8860b;
+      --accent-soft: rgba(240, 185, 11, .16);
+      --up: #0f9d63;
+      --down: #d92d3b;
+      --shadow: 0 10px 34px rgba(15, 23, 42, .09);
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { background: var(--bg); }
+    body {
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      transition: background-color .2s, color .2s;
+    }
+    .num { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    .bg-main { background: var(--bg); }
+    .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+    .soft { background: var(--bg-soft); }
+    .bd { border-color: var(--border); }
+    .t-main { color: var(--text); }
+    .t-dim { color: var(--text-dim); }
+    .t-faint { color: var(--text-faint); }
+    .t-up { color: var(--up); }
+    .t-down { color: var(--down); }
+    .t-accent { color: var(--accent); }
+
+    .tag { display: inline-flex; align-items: center; height: 19px; padding: 0 6px; border-radius: 5px; font-size: 10px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+    .tag-crypto { background: var(--accent-soft); color: var(--accent); }
+    .tag-alt { background: rgba(139, 92, 246, .14); color: #a78bfa; }
+    .tag-stock { background: rgba(59, 130, 246, .14); color: #60a5fa; }
+    .tag-long { background: rgba(22, 199, 132, .13); color: var(--up); }
+    .tag-short { background: rgba(234, 57, 67, .13); color: var(--down); }
+    .st { display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .st::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .st-pending { background: rgba(59, 130, 246, .13); color: #60a5fa; }
+    .st-open { background: var(--accent-soft); color: var(--accent); }
+    .st-tp { background: rgba(22, 199, 132, .13); color: var(--up); }
+    .st-sl { background: rgba(234, 57, 67, .13); color: var(--down); }
+    .st-closed { background: var(--bg-soft); color: var(--text-dim); }
+
+    .pill { border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-dim); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 600; transition: all .15s; white-space: nowrap; }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #0b0e14; }
+    .pill:not(.active):active { background: var(--bg-hover); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; padding: 9px 14px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); transition: filter .15s, opacity .15s; }
+    .btn:active { filter: brightness(.9); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #0b0e14; }
+    .btn-danger { background: rgba(234, 57, 67, .12); border-color: rgba(234, 57, 67, .35); color: var(--down); }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+    .icon-btn { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-dim); }
+
+    .field { width: 100%; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; color: var(--text); font-size: 13px; outline: none; }
+    .field:focus { border-color: var(--accent); }
+    .field::placeholder { color: var(--text-faint); }
+    select.field { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%), linear-gradient(135deg, var(--text-dim) 50%, transparent 50%); background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
+    .field-label { display: block; font-size: 11px; color: var(--text-dim); margin-bottom: 5px; font-weight: 600; }
+
+    .mask { position: fixed; inset: 0; background: rgba(3, 6, 12, .72); backdrop-filter: blur(4px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .mask[hidden] { display: none !important; }
+    .sheet { width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+    .sheet::-webkit-scrollbar { width: 4px; }
+    .sheet::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .admin-entry { background: none; border: 0; color: var(--text-faint); font-size: 10px; opacity: .45; cursor: pointer; padding: 8px 12px; letter-spacing: .12em; }
+    .admin-entry:hover { opacity: 1; color: var(--text-dim); }
+
+    .toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px); background: var(--bg-elev); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 10px; font-size: 12px; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: all .25s; z-index: 90; max-width: 86vw; text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .raw { white-space: pre-wrap; word-break: break-word; }
+    .divider { border-top: 1px dashed var(--border); }
+    .spin { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="app" class="bg-main mx-auto w-full max-w-[560px] min-h-screen px-3.5 pb-8" style="padding-top: calc(env(safe-area-inset-top) + 14px);">
+
+    <!-- 顶栏 -->
+    <header class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-base font-black" style="background:var(--accent);color:#0b0e14">S</div>
+        <div>
+          <div class="text-[15px] font-bold leading-tight tracking-wide">策略终端</div>
+          <div class="text-[10px] t-faint leading-tight tracking-[.18em]">SIGNAL TERMINAL</div>
+        </div>
+        <span id="admin-badge" class="tag tag-crypto hidden ml-1" style="display:none">ADMIN</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="clock" class="text-[10px] t-faint num hidden sm:inline"></span>
+        <button id="theme-btn" class="icon-btn" aria-label="切换深浅色主题" title="切换主题">
+          <svg id="theme-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 战绩看板 -->
+    <section class="grid grid-cols-2 gap-2.5 mb-4">
+      <div class="card px-3.5 py-3">
+        <div class="text-[10px] t-dim mb-1">总策略数</div>
+        <div class="text-xl font-bold num" id="stat-total">0</div>
+      </div>
+      <div class="card px-3.5 py-3">
+        <div class="text-[10px] t-dim mb-1">当前持仓</div>
+        <div class="text-xl font-bold num t-accent" id="stat-open">0</div>
+      </div>
+      <div class="card px-3.5 py-3">
+        <div class="text-[10px] t-dim mb-1">历史胜率</div>
+        <div class="text-xl font-bold num" id="stat-win">--</div>
+      </div>
+      <div class="card px-3.5 py-3">
+        <div class="text-[10px] t-dim mb-1">累计收益率</div>
+        <div class="text-xl font-bold num" id="stat-roi">0.00%</div>
+      </div>
+    </section>
+
+    <!-- 筛选栏 -->
+    <nav id="filterbar" class="flex gap-2 overflow-x-auto pb-1 mb-3.5 scrollbar-hide"></nav>
+
+    <!-- 策略列表 -->
+    <main id="signal-list" class="flex flex-col gap-3"></main>
+
+    <!-- 页脚：隐蔽管理员入口 -->
+    <footer class="flex flex-col items-center pt-9 pb-3 gap-1">
+      <div class="text-[10px] t-faint opacity-50">DATA FOR COMMUNITY REFERENCE ONLY</div>
+      <button id="admin-entry" class="admin-entry" title="" aria-label="管理入口">·</button>
+    </footer>
+  </div>
+
+  <!-- 密码弹窗 -->
+  <div id="login-mask" class="mask" hidden>
+    <div class="sheet p-5 max-w-[340px]">
+      <div class="text-sm font-bold mb-1">管理员验证</div>
+      <div class="text-[11px] t-dim mb-4">请输入管理密码</div>
+      <input id="login-pwd" type="password" inputmode="numeric" class="field num" placeholder="····" autocomplete="off" />
+      <div id="login-err" class="text-[11px] t-down mt-2 h-4"></div>
+      <div class="flex gap-2 mt-3">
+        <button id="login-cancel" class="btn flex-1">取消</button>
+        <button id="login-ok" class="btn btn-primary flex-1">进入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理面板 -->
+  <div id="admin-mask" class="mask" hidden>
+    <div class="sheet p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <div class="text-sm font-bold">管理控制台</div>
+          <div class="text-[10px] t-dim mt-0.5">策略发布 · 行情维护 · 数据导出</div>
+        </div>
+        <button class="icon-btn" data-close-mask="admin-mask" aria-label="关闭">✕</button>
+      </div>
+
+      <div id="admin-msg" class="text-[11px] mb-3 hidden"></div>
+
+      <!-- API Key -->
+      <div class="card p-3.5 mb-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-[12px] font-bold">DeepSeek API Key</div>
+          <span id="key-source" class="text-[10px] t-faint">未设置</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="api-key-input" type="password" class="field num" placeholder="sk-..." autocomplete="off" />
+          <button id="save-key" class="btn btn-sm shrink-0">保存</button>
+        </div>
+        <div class="text-[10px] t-faint mt-2 leading-relaxed">仅保存在当前浏览器 localStorage，不会写入公开代码。清除浏览器数据后需重新填写。</div>
+      </div>
+
+      <!-- 发布 -->
+      <div class="card p-3.5 mb-3.5">
+        <div class="text-[12px] font-bold mb-2">发布新策略（纯文字）</div>
+        <textarea id="post-text" class="field" rows="6" placeholder="直接粘贴你的分析文字，例如：&#10;&#10;大饼 62000-64000 区间接多，止损 61000，第一目标 66000，第二目标 68000，3 倍杠杆。回踩周线支撑放量，短线顺势。"></textarea>
+        <button id="ai-parse-btn" class="btn btn-primary w-full mt-2.5">
+          <span id="ai-parse-label">AI 智能解析并发布</span>
+        </button>
+        <div class="text-[10px] t-faint mt-2 leading-relaxed">调用 DeepSeek 提取点位 → 弹窗预览微调 → 确认发布。纯行情闲聊会被识别并拒绝。</div>
+      </div>
+
+      <!-- 手动现价 -->
+      <div class="card p-3.5 mb-3.5">
+        <div class="text-[12px] font-bold mb-2">手动更新现价（美股代币兜底）</div>
+        <div class="flex gap-2">
+          <select id="price-symbol" class="field" style="flex:1.2"></select>
+          <input id="price-value" type="number" step="any" class="field num" style="flex:1" placeholder="现价" />
+          <button id="save-price" class="btn btn-sm shrink-0">保存</button>
+        </div>
+        <div class="flex items-center justify-between mt-2">
+          <div id="price-list" class="text-[10px] t-faint"></div>
+          <button id="clear-price" class="text-[10px] t-dim underline">清除全部</button>
+        </div>
+      </div>
+
+      <!-- 数据 -->
+      <div class="card p-3.5">
+        <div class="text-[12px] font-bold mb-2">数据管理</div>
+        <div class="flex gap-2">
+          <button id="export-json" class="btn flex-1">导出最新 signals.json</button>
+          <button id="reload-public" class="btn flex-1">重载公开数据</button>
+        </div>
+        <div class="text-[10px] t-faint mt-2 leading-relaxed">导出后替换 GitHub 仓库中的 signals.json 即可全员同步；重载会丢弃本地改动。</div>
+      </div>
+
+      <button id="exit-admin" class="btn btn-danger w-full mt-4">退出管理模式</button>
+    </div>
+  </div>
+
+  <!-- AI 解析结果 -->
+  <div id="parse-mask" class="mask" hidden>
+    <div class="sheet p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <div class="text-sm font-bold">AI 解析结果</div>
+          <div class="text-[10px] t-dim mt-0.5">可微调后再确认发布</div>
+        </div>
+        <button class="icon-btn" data-close-mask="parse-mask" aria-label="关闭">✕</button>
+      </div>
+      <div id="parse-warn" class="hidden text-[11px] t-down card p-3 mb-3"></div>
+      <div id="parse-form"></div>
+      <div class="flex gap-2 mt-4">
+        <button class="btn flex-1" data-close-mask="parse-mask">取消</button>
+        <button id="confirm-publish" class="btn btn-primary flex-1">确认发布</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手动平仓 -->
+  <div id="close-mask" class="mask" hidden>
+    <div class="sheet p-5 max-w-[340px]">
+      <div class="text-sm font-bold mb-1">手动平仓</div>
+      <div id="close-target" class="text-[11px] t-dim mb-3"></div>
+      <label class="field-label">平仓价格</label>
+      <input id="close-price" type="number" step="any" class="field num" placeholder="0.00" />
+      <div class="flex gap-2 mt-4">
+        <button class="btn flex-1" data-close-mask="close-mask">取消</button>
+        <button id="confirm-close" class="btn btn-primary flex-1">锁定收益</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

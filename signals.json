@@ -1,0 +1,36 @@
+[
+  {
+    "id": "demo_btc_long_001",
+    "symbol": "BTC",
+    "asset_type": "crypto",
+    "direction": "LONG",
+    "status": "持仓中",
+    "entry_price": 63200,
+    "entry_zone": "62000-64000",
+    "tp": [66000, 68500],
+    "sl": 61000,
+    "leverage": 3,
+    "summary": "回踩周线支撑后放量站上 63000，短线顺势做多，跌破 61000 离场。",
+    "raw_text": "【BTC 多单】大饼 62000-64000 区间分批接多，均价按 63200 算。止损 61000，第一目标 66000，第二目标 68500，3 倍杠杆。周线级别回踩确认支撑，4 小时放量站上短期均线，短线顺势为主，破位严格止损。",
+    "created_at": "2026-11-29T20:30:00+08:00",
+    "closed_price": null,
+    "realized_pnl": null
+  },
+  {
+    "id": "demo_nvda_short_001",
+    "symbol": "NVDA",
+    "asset_type": "us_stock_token",
+    "direction": "SHORT",
+    "status": "挂单中",
+    "entry_price": 138.5,
+    "entry_zone": "137-140",
+    "tp": [132, 128],
+    "sl": 142,
+    "leverage": 2,
+    "summary": "美股代币 NVDA 反弹至前高阻力区，逢高布局空单，防守 142。",
+    "raw_text": "【NVDA 空单】美股代币英伟达 137-140 区间挂空，基准 138.5，止损 142，目标 132 / 128，2 倍杠杆。日线连续上攻后量能背离，前高阻力明显，反弹到位后逢高做空。",
+    "created_at": "2026-11-30T00:15:00+08:00",
+    "closed_price": null,
+    "realized_pnl": null
+  }
+]
