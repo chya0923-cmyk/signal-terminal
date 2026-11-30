@@ -1,0 +1,17 @@
+name = "fishball-strategy-tracker"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 允许的前端来源（GitHub Pages 域名）。本地调试时可追加 http://localhost:xxxx
+[vars]
+ALLOWED_ORIGIN = "https://chya0923-cmyk.github.io"
+
+# 以下三项必须用 wrangler secret put 设置，切勿写进本文件或任何公开文件：
+#   npx wrangler secret put ADMIN_PASSWORD     # 输入 0923
+#   npx wrangler secret put DEEPSEEK_API_KEY   # 输入 sk-... 的 DeepSeek Key
+#   npx wrangler secret put SESSION_SECRET     # 输入一段随机长字符串，用于签名会话
+
+# 可选：绑定 KV 后启用跨设备策略数据库（在 Cloudflare 控制台创建 KV namespace）
+# [[kv_namespaces]]
+# binding = "FISHBALL_KV"
+# id = "替换为你的 KV namespace ID"
